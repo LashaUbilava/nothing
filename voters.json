@@ -1,0 +1,59 @@
+{
+  "e4787e8b-7d5b-4117-afb5-005d4eddf332": {
+    "best-actor": "p1",
+    "best-actress": "p19",
+    "katka-of-year": "k4",
+    "ambassador-durdoma": "a1",
+    "event-of-year": "e1",
+    "pair-of-year": "pr2"
+  },
+  "81fd3eef-a02b-435b-963a-fda354aac088": {
+    "best-actor": "p2",
+    "best-actress": "p19",
+    "ambassador-durdoma": "a1",
+    "event-of-year": "e1",
+    "pair-of-year": "pr3"
+  },
+  "253ad45e-8a22-402a-b5b7-bbdbd6d152ac": {
+    "best-actor": "p2",
+    "best-actress": "p13",
+    "katka-of-year": "k3",
+    "event-of-year": "e3",
+    "pair-of-year": "pr2"
+  },
+  "f23b2890-3b17-41a6-a0c8-a1c42e627b7a": {
+    "best-actor": "p9",
+    "best-actress": "p13",
+    "katka-of-year": "k5",
+    "ambassador-durdoma": "a3",
+    "event-of-year": "e1",
+    "pair-of-year": "pr2"
+  },
+  "703994de-11c5-4fdc-bda8-cf6672b38d74": {
+    "best-actor": "p2",
+    "best-actress": "p12",
+    "ambassador-durdoma": "a1",
+    "event-of-year": "e3",
+    "pair-of-year": "pr2",
+    "katka-of-year": "k4"
+  },
+  "80d8a874-9768-4b7d-a29e-bac69380c615": {
+    "katka-of-year": "k5"
+  },
+  "0cd6335f-51eb-4de1-a492-d16d863dd5ea": {
+    "best-actor": "p2",
+    "best-actress": "p18",
+    "ambassador-durdoma": "a1",
+    "katka-of-year": "k6",
+    "event-of-year": "e1",
+    "pair-of-year": "pr3"
+  },
+  "e4b4a00e-8534-4b05-bf1b-9b6c77241e6e": {
+    "best-actor": "p2",
+    "best-actress": "p17",
+    "ambassador-durdoma": "a1",
+    "pair-of-year": "pr2",
+    "event-of-year": "e4",
+    "katka-of-year": "k6"
+  }
+}

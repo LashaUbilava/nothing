@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Голосование — Номинации</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin:20px; }
+      /* vertical list layout for nomination cards */
+      .grid { display:flex; flex-direction:column; gap:12px; align-items:stretch; max-width:920px; margin:0; padding:0; }
+      .card { border:1px solid #ddd; padding:12px; width:100%; cursor:pointer; border-radius:6px; display:flex; gap:12px; align-items:center; }
+      /* show images at their natural size but constrain to reasonable max */
+      .card img { width:auto; height:auto; max-width:280px; max-height:280px; border-radius:4px; flex:0 0 auto; }
+      /* participants inside modal: show image at natural size; modal will scroll if needed */
+      .participant img { display:block; margin:0 auto; width:auto; height:auto; border-radius:4px; }
+      /* remove fixed participant card width so images can show at natural size */
+      .participant { width: auto; max-width: 100%; }
+      /* make inline video responsive inside participant cards/modal */
+      .participant video { display:block; margin:0 auto; max-width:100%; height:auto; border-radius:4px; }
+      .participant.voted { outline: 3px solid #28a745; }
+      .vote-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+      .modal { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; }
+      .modal-inner { background:#fff; padding:16px; width:90%; max-width:600px; border-radius:6px; max-height:80vh; overflow:auto; }
+      .participants { display:flex; gap:8px; flex-wrap:wrap; }
+      .participant { border:1px solid #eee; padding:8px; width:140px; text-align:center; border-radius:6px; }
+      .participant img { width:100%; height:90px; object-fit:cover; border-radius:4px; }
+      .close-btn { background:#f0f0f0; border:none; padding:8px 12px; cursor:pointer; border-radius:4px; }
+      .vote-btn { background:#007bff; color:#fff; border:none; padding:6px 8px; cursor:pointer; border-radius:4px; margin-top:6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Номинации</h1>
+      <div class="grid" id="categories">
+      {% for cat in categories %}
+      <div class="card" data-id="{{ cat.id }}" data-title="{{ cat.title }}" data-participants='{{ cat.participants | tojson | safe }}'>
+        <img src="{{ cat.image }}" alt="{{ cat.title }}">
+        <h3>{{ cat.title }}</h3>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="modal" id="modal">
+      <div class="modal-inner">
+        <button class="close-btn" id="closeModal">Закрыть</button>
+        <h2 id="modalTitle"></h2>
+        <div class="participants" id="participants"></div>
+      </div>
+    </div>
+
+    <script>
+      const modal = document.getElementById('modal');
+      const modalTitle = document.getElementById('modalTitle');
+      const participantsWrap = document.getElementById('participants');
+      document.getElementById('closeModal').addEventListener('click', () => modal.style.display = 'none');
+
+      // Use event delegation on the categories container so clicks anywhere inside a card open the modal
+      const categoriesEl = document.getElementById('categories');
+      categoriesEl.addEventListener('click', (ev) => {
+        const card = ev.target.closest && ev.target.closest('.card');
+        if (!card) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        console.log('card clicked', card.getAttribute('data-id'));
+        const catId = card.getAttribute('data-id');
+        const catTitle = card.getAttribute('data-title');
+        let participants = [];
+        try {
+          participants = JSON.parse(card.getAttribute('data-participants') || '[]');
+        } catch (err) {
+          console.error('failed to parse participants json', err);
+          participants = [];
+        }
+        modalTitle.textContent = catTitle;
+        participantsWrap.innerHTML = '';
+          participants.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'participant';
+            const mediaHtml = p.video
+              ? `<img class="thumb" src="${p.image}" alt="${p.name}" data-video="${p.video}" data-poster="${p.image}" style="cursor:pointer;">`
+              : `<img src="${p.image}" alt="${p.name}">`;
+          el.innerHTML = `
+            ${mediaHtml}
+            <div>${p.name}</div>
+            <button class="vote-btn" data-cat="${catId}" data-part="${p.id}">Голосовать</button>
+          `;
+          participantsWrap.appendChild(el);
+
+          // attach click handler directly to the button to avoid delegation issues
+            const btn = el.querySelector('.vote-btn');
+            // disable buttons if user already voted in this category (localStorage)
+            const votedKey = `voted:${catId}`;
+            const votedFor = localStorage.getItem(votedKey);
+            if (votedFor) {
+              // if user already voted, disable all buttons and mark chosen participant
+              const allBtns = participantsWrap.querySelectorAll(`.vote-btn[data-cat="${catId}"]`);
+              allBtns.forEach(b => b.disabled = true);
+              if (votedFor === p.id) el.classList.add('voted');
+            }
+          if (btn) {
+            btn.addEventListener('click', async (bev) => {
+              bev.stopPropagation();
+              btn.disabled = true;
+              const category = btn.getAttribute('data-cat');
+              const participant = btn.getAttribute('data-part');
+              try {
+                const res = await fetch('/vote', {
+                  method: 'POST',
+                  headers: {'Content-Type':'application/json'},
+                  body: JSON.stringify({ category, participant })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                  alert('Спасибо! Голос зафиксирован. Текущее количество: ' + data.votes_for_participant);
+                    // mark as voted in localStorage and disable other buttons for this category
+                    try {
+                      localStorage.setItem(`voted:${category}`, participant);
+                    } catch (err) {}
+                    const allBtns = participantsWrap.querySelectorAll(`.vote-btn[data-cat="${category}"]`);
+                    allBtns.forEach(b => b.disabled = true);
+                    // highlight selected participant
+                    const parts = participantsWrap.querySelectorAll('.participant');
+                    parts.forEach(partEl => {
+                      if (partEl.querySelector(`.vote-btn[data-part="${participant}"]`)) {
+                        partEl.classList.add('voted');
+                      } else {
+                        partEl.classList.remove('voted');
+                      }
+                    });
+                } else {
+                  alert('Ошибка: ' + (data.error || 'неизвестная'));
+                }
+              } catch (err) {
+                alert('Ошибка сети');
+              } finally {
+                btn.disabled = false;
+              }
+            });
+          }
+        });
+        modal.style.display = 'flex';
+      });
+
+ 
+
+      // Lazy-load video: replace thumbnail with <video> on click (responsive, with poster)
+      participantsWrap.addEventListener('click', (e) => {
+        const thumb = e.target.closest && e.target.closest('img.thumb');
+        if (!thumb) return;
+        const videoSrc = thumb.getAttribute('data-video');
+        if (!videoSrc) return;
+        const poster = thumb.getAttribute('data-poster') || '';
+        const videoEl = document.createElement('video');
+        videoEl.controls = true;
+        videoEl.preload = 'metadata';
+        videoEl.style.maxWidth = '100%';
+        videoEl.style.height = 'auto';
+        videoEl.style.objectFit = 'contain';
+        videoEl.style.borderRadius = '4px';
+        if (poster) videoEl.setAttribute('poster', poster);
+        const source = document.createElement('source');
+        source.src = videoSrc;
+        // set a reasonable type based on extension
+        const ext = (videoSrc.split('.').pop() || '').toLowerCase();
+        source.type = ext === 'webm' ? 'video/webm' : 'video/mp4';
+        videoEl.appendChild(source);
+        videoEl.innerHTML += 'Ваш браузер не поддерживает видео.';
+        thumb.replaceWith(videoEl);
+      });
+    </script>
+  </body>
+</html>
+
+

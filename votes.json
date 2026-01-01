@@ -1,0 +1,33 @@
+{
+  "best-actor": {
+    "p1": 1,
+    "p2": 5,
+    "p9": 1
+  },
+  "best-actress": {
+    "p19": 2,
+    "p13": 2,
+    "p12": 1,
+    "p18": 1,
+    "p17": 1
+  },
+  "katka-of-year": {
+    "k4": 2,
+    "k3": 1,
+    "k5": 2,
+    "k6": 2
+  },
+  "ambassador-durdoma": {
+    "a1": 5,
+    "a3": 1
+  },
+  "event-of-year": {
+    "e1": 4,
+    "e3": 2,
+    "e4": 1
+  },
+  "pair-of-year": {
+    "pr3": 2,
+    "pr2": 5
+  }
+}
